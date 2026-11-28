@@ -1,0 +1,11 @@
+[package]
+name = "tg-oauth"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "Single-user OAuth 2.1 authorization server for MCP, approved with a Telegram one-time code"
+
+# Dependencies are added by the task that first uses them, so the crate
+# never carries unused ones. Planned features: `sqlite` (SqliteStore) and
+# `teloxide` (TeloxidePrompter).
+[dependencies]

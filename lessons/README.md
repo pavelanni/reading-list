@@ -14,6 +14,7 @@ the example in context.
 | [sqlx and SQLite](sqlx-and-sqlite.md) | Compile-time checked queries, offline cache, transactions, feature flags |
 | [Enums and match](enums-and-match.md) | `if` vs `match`, exhaustiveness, tuple patterns, `_` arms, patterns vs guards, `\|` vs `\|\|` |
 | [Newtypes and IP addresses](newtypes-and-ip-addresses.md) | Newtype as a guard, SSRF checks, `is_global` alternatives, IPv4-mapped IPv6 |
+| [Cargo workspaces](workspaces.md) | Package vs workspace, `workspace.dependencies`, `--workspace`, checking independence |
 | [Becoming fluent](fluency.md) | Learning the standard library and crates, clippy pedantic, `cargo tree -i` |
 
 ## How to use these

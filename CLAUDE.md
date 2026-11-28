@@ -32,8 +32,8 @@ When upgrading local Rust, update `RUST_VERSION` in CI and the
 | Task | Command |
 | ---- | ------- |
 | Format check | `cargo fmt --check` |
-| Lint | `cargo clippy --all-targets -- -D warnings` |
-| Test | `cargo test` |
+| Lint | `cargo clippy --workspace --all-targets -- -D warnings` |
+| Test | `cargo test --workspace` |
 | Markdown lint | `markdownlint-cli2 "**/*.md" "#target" "#.superpowers"` |
 | Container image | `podman build -t reading-list .` |
 
