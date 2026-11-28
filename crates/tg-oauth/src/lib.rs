@@ -6,8 +6,10 @@
 //! Telegram side and client-metadata fetching are traits the host
 //! implements (or takes from the `sqlite` / `teloxide` features).
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn crate_builds() {}
-}
+pub mod config;
+pub mod error;
+pub mod token;
+
+pub use config::{ConfigError, Lifetimes, Limits, OAuthConfig};
+pub use error::OAuthError;
+pub use token::{TokenKind, hash_secret, new_id, new_one_time_code, new_token};
