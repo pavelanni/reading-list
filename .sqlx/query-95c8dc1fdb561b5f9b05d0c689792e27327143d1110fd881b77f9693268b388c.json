@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO oauth_code (hash, grant_id, client_id, redirect_uri, challenge,\n                 resource, expires_at)\n             VALUES (?, ?, ?, ?, ?, ?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 7
+    },
+    "nullable": []
+  },
+  "hash": "95c8dc1fdb561b5f9b05d0c689792e27327143d1110fd881b77f9693268b388c"
+}

@@ -6,8 +6,7 @@ license = "Apache-2.0"
 description = "Single-user OAuth 2.1 authorization server for MCP, approved with a Telegram one-time code"
 
 # Dependencies are added by the task that first uses them, so the crate
-# never carries unused ones. Planned features: `sqlite` (SqliteStore) and
-# `teloxide` (TeloxidePrompter).
+# never carries unused ones. Planned feature: `teloxide` (TeloxidePrompter).
 [dependencies]
 axum.workspace = true
 base64.workspace = true
@@ -19,3 +18,15 @@ thiserror.workspace = true
 url.workspace = true
 tracing.workspace = true
 subtle.workspace = true
+sqlx = { workspace = true, optional = true }
+
+[features]
+# `SqliteStore` with the crate's own migrations.
+sqlite = ["dep:sqlx"]
+
+[dev-dependencies]
+tokio.workspace = true
+
+[[test]]
+name = "sqlite_store"
+required-features = ["sqlite"]

@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE oauth_token SET used = 1\n             WHERE hash = ? AND kind = 'refresh' AND used = 0",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "7638836f1b6aa9c801b91679e0d8682191d65834e48705d94ecb062f0e4638d4"
+}

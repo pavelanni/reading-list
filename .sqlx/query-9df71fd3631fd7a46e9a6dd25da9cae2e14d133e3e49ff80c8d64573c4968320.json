@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE oauth_grant SET last_used_at = ?\n             WHERE id = ? AND (last_used_at IS NULL OR last_used_at <= ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": []
+  },
+  "hash": "9df71fd3631fd7a46e9a6dd25da9cae2e14d133e3e49ff80c8d64573c4968320"
+}

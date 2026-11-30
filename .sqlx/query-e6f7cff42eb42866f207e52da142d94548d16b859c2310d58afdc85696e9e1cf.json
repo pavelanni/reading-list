@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO oauth_client (id, kind, name, redirect_uris, created_at)\n             VALUES (?, ?, ?, ?, ?)\n             ON CONFLICT (id) DO UPDATE SET\n                 name = excluded.name, redirect_uris = excluded.redirect_uris",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 5
+    },
+    "nullable": []
+  },
+  "hash": "e6f7cff42eb42866f207e52da142d94548d16b859c2310d58afdc85696e9e1cf"
+}

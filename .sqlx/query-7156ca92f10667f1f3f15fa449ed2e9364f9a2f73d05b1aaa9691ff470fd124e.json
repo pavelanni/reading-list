@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO oauth_grant (id, client_id, approved_at) VALUES (?, ?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": []
+  },
+  "hash": "7156ca92f10667f1f3f15fa449ed2e9364f9a2f73d05b1aaa9691ff470fd124e"
+}

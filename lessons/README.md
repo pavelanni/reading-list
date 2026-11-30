@@ -11,11 +11,11 @@ the example in context.
 | [Errors](errors.md) | `?` and `From`, `thiserror` vs `anyhow`, error source chains, `downcast_ref` |
 | [Async and Tokio](async-and-tokio.md) | Blocking work, `Send`, async traits, shared state, streaming bodies, `async move`, shutdown |
 | [Testing](testing.md) | Tests that pass too early, pure core and thin shell, mock server traps |
-| [sqlx and SQLite](sqlx-and-sqlite.md) | Compile-time checked queries, offline cache, transactions, feature flags |
+| [sqlx and SQLite](sqlx-and-sqlite.md) | Compile-time checked queries, offline cache, transactions, feature flags, `SET` sees the old row, nullable `TEXT PRIMARY KEY`, two migrators, cache for optional deps |
 | [Enums and match](enums-and-match.md) | `if` vs `match`, exhaustiveness, tuple patterns, `_` arms, patterns vs guards, `\|` vs `\|\|`, values through nested `if`s |
 | [Security checks](security-checks.md) | Constant-time compare, public length, allow-listing live states, check order in auth decisions |
 | [Newtypes and IP addresses](newtypes-and-ip-addresses.md) | Newtype as a guard, SSRF checks, `is_global` alternatives, IPv4-mapped IPv6 |
-| [Cargo workspaces](workspaces.md) | Package vs workspace, `workspace.dependencies`, `--workspace`, checking independence |
+| [Cargo workspaces](workspaces.md) | Package vs workspace, `workspace.dependencies`, `--workspace`, `--all-features`, clean results that checked nothing, checking independence |
 | [Becoming fluent](fluency.md) | Learning the standard library and crates, clippy pedantic, `cargo tree -i` |
 
 ## How to use these

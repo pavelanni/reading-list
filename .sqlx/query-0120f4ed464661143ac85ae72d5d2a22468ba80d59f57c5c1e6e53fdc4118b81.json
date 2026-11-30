@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO oauth_pending (id, client_id, redirect_uri, state, challenge,\n                 resource, requester_ip, code_hash, created_at, expires_at)\n             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 10
+    },
+    "nullable": []
+  },
+  "hash": "0120f4ed464661143ac85ae72d5d2a22468ba80d59f57c5c1e6e53fdc4118b81"
+}

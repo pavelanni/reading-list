@@ -1,0 +1,98 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE oauth_code SET uses = uses + 1 WHERE hash = ?\n               RETURNING grant_id AS \"grant_id!\", client_id AS \"client_id!\",\n                   redirect_uri AS \"redirect_uri!\", challenge AS \"challenge!\",\n                   resource AS \"resource!\", expires_at AS \"expires_at!\", uses AS \"uses!\"",
+  "describe": {
+    "columns": [
+      {
+        "name": "grant_id!",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "oauth_code",
+            "name": "grant_id"
+          }
+        }
+      },
+      {
+        "name": "client_id!",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "oauth_code",
+            "name": "client_id"
+          }
+        }
+      },
+      {
+        "name": "redirect_uri!",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "oauth_code",
+            "name": "redirect_uri"
+          }
+        }
+      },
+      {
+        "name": "challenge!",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "oauth_code",
+            "name": "challenge"
+          }
+        }
+      },
+      {
+        "name": "resource!",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "oauth_code",
+            "name": "resource"
+          }
+        }
+      },
+      {
+        "name": "expires_at!",
+        "ordinal": 5,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "oauth_code",
+            "name": "expires_at"
+          }
+        }
+      },
+      {
+        "name": "uses!",
+        "ordinal": 6,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "oauth_code",
+            "name": "uses"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "f20b9b187d4ed627f10a1ab4cf88c9302a63cf63e49b9b565ef6564cc9ab237b"
+}

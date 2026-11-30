@@ -48,3 +48,43 @@ reqwest with `default-features = false` has no `RequestBuilder::json`: the
 compiler says `no method named json found`. Methods behind a feature flag
 simply do not exist until you enable the feature (`features = ["json"]`).
 When a documented method is "missing", check the crate's feature list first.
+
+## `SET` sees the old row
+
+Example: `record_failed_attempt` in `crates/tg-oauth/src/store/sqlite.rs`.
+
+All the assignments in one `UPDATE … SET a = …, b = …` read the row as
+it was **before** the statement; they don't run in order like Rust
+lines. So a `CASE` next to `attempts = attempts + 1` still sees the old
+count, and has to say `attempts + 1` itself. `RETURNING` gives the new
+values. Put the guard ("only a pending row") in `WHERE`: the check and
+the write are then one atomic statement, and a row that no longer
+qualifies comes back as no row, which `fetch_optional` turns into
+`None` (`fetch_one` would return `Err(RowNotFound)`).
+
+## `TEXT PRIMARY KEY` allows NULL
+
+Only `INTEGER PRIMARY KEY` is implicitly `NOT NULL` in SQLite (a
+historical bug kept for compatibility). sqlx reads the schema and types
+a `TEXT PRIMARY KEY` column as `Option<String>`. Fix the schema with
+`TEXT PRIMARY KEY NOT NULL`, not the Rust code.
+
+## Two migrators, one table
+
+reading-list and `tg-oauth` each have a `sqlx::migrate!` directory, but
+both record what they applied in the same `_sqlx_migrations` table. By
+default a migrator fails when that table lists a version it doesn't
+know, so each one would reject the other's rows. Two rules fix it:
+
+- Versions that can't collide: the app uses `0001…`, the crate uses
+  timestamps (`20261127000000…`).
+- `migrator.set_ignore_missing(true)` on both.
+
+The test `migrations_coexist` runs both twice, as on every restart.
+
+## Offline cache for an optional dependency
+
+`cargo sqlx prepare --workspace` skips `tg-oauth`, whose `sqlx` is an
+optional dependency behind the `sqlite` feature, and deletes its cache
+entries. Compiling the crate with `SQLX_OFFLINE_DIR=$PWD/.sqlx` makes
+the macros write them. The order is in `CLAUDE.md`.
