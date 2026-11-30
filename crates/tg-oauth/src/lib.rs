@@ -6,6 +6,7 @@
 //! Telegram side and client-metadata fetching are traits the host
 //! implements (or takes from the `sqlite` / `teloxide` features).
 
+pub mod checks;
 pub mod config;
 pub mod error;
 pub mod token;
