@@ -8,6 +8,7 @@
 
 pub mod checks;
 pub mod config;
+pub mod decide;
 pub mod error;
 pub mod token;
 
