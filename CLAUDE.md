@@ -97,12 +97,8 @@ After changing a query or migration:
 1. `echo 'DATABASE_URL=sqlite:dev.db' > .env` (gitignored, once)
 2. `sqlx database reset -y && sqlx migrate run --source
    crates/tg-oauth/migrations --ignore-missing`
-3. `cargo sqlx prepare --workspace -- --all-targets --all-features`
-4. Then the crate (`sqlx` is optional there; prepare skips it and deletes
-   its entries, so always run this after step 3):
-   `touch crates/tg-oauth/src/store/sqlite.rs && SQLX_OFFLINE_DIR=$PWD/.sqlx
-   cargo check -p tg-oauth --features sqlite --all-targets`
-5. Commit `.sqlx/`
+3. `cargo sqlx prepare --workspace -- --all-targets` and commit `.sqlx/`
+   (the app enables tg-oauth's `sqlite` feature, so this covers both)
 
 ## Conventions
 

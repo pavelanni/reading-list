@@ -1980,6 +1980,7 @@ dependencies = [
  "sqlx",
  "subtle",
  "teloxide",
+ "tg-oauth",
  "thiserror",
  "tokio",
  "tokio-util",

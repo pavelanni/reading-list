@@ -129,11 +129,20 @@ impl Db {
     }
 
     async fn migrate(pool: SqlitePool) -> Result<Db> {
-        sqlx::migrate!()
-            .run(&pool)
+        // Both migrators share `_sqlx_migrations`; each must ignore the
+        // other's versions or it reports them as missing.
+        let mut app = sqlx::migrate!();
+        app.set_ignore_missing(true);
+        app.run(&pool).await.context("running migrations")?;
+        tg_oauth::store::SqliteStore::migrate(&pool)
             .await
-            .context("running migrations")?;
+            .context("running tg-oauth migrations")?;
         Ok(Db { pool })
+    }
+
+    /// The OAuth store on the same pool (same file, same WAL).
+    pub fn oauth_store(&self) -> tg_oauth::store::SqliteStore {
+        tg_oauth::store::SqliteStore::new(self.pool.clone())
     }
 
     pub fn pool(&self) -> &SqlitePool {

@@ -87,4 +87,10 @@ The test `migrations_coexist` runs both twice, as on every restart.
 `cargo sqlx prepare --workspace` skips `tg-oauth`, whose `sqlx` is an
 optional dependency behind the `sqlite` feature, and deletes its cache
 entries. Compiling the crate with `SQLX_OFFLINE_DIR=$PWD/.sqlx` makes
-the macros write them. The order is in `CLAUDE.md`.
+the macros write them.
+
+That was only true while nothing in the workspace turned the feature
+on. Once reading-list depended on `tg-oauth` with `features =
+["sqlite"]`, Cargo's feature unification enabled it for the whole
+build, and plain `prepare --workspace` covered both packages. Prepare
+sees what a normal build compiles, not what `--all-features` would.
