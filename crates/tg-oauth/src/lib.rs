@@ -2,9 +2,10 @@
 //! owner approves each new client by typing a one-time code that a
 //! Telegram bot sends them.
 //!
-//! The crate knows nothing about the host application: storage, the
-//! Telegram side and client-metadata fetching are traits the host
-//! implements (or takes from the `sqlite` / `teloxide` features).
+//! The crate knows nothing about the host application. This release has
+//! the pure parts: configuration, PKCE and redirect checks, token helpers
+//! and the decision logic. Storage, the Telegram side and the HTTP
+//! handlers come later (planned `sqlite` and `teloxide` features).
 
 pub mod checks;
 pub mod config;

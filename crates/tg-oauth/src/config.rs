@@ -63,7 +63,7 @@ pub enum ConfigError {
     HasQuery,
     #[error("the public URL must not contain a user name or password")]
     HasUserinfo,
-    #[error("the resource path must start with '/'")]
+    #[error("the resource path must start with '/' and have no query or fragment")]
     BadResourcePath,
 }
 
@@ -114,7 +114,7 @@ impl OAuthConfig {
 
     /// Use another path for the protected endpoint than `/mcp`.
     pub fn with_resource_path(mut self, path: &str) -> Result<Self, ConfigError> {
-        if !path.starts_with('/') {
+        if !path.starts_with('/') || path.contains(['?', '#']) {
             return Err(ConfigError::BadResourcePath);
         }
         self.resource_path = path.to_owned();
@@ -212,6 +212,17 @@ mod tests {
         let cfg = cfg.with_resource_path("/api/mcp").unwrap();
         assert_eq!(cfg.resource_path(), "/api/mcp");
         assert_eq!(cfg.resource(), "https://x.net/api/mcp");
+    }
+
+    #[test]
+    fn resource_path_rejects_fragment_and_query() {
+        let cfg = OAuthConfig::new(url("https://x.net"), "app").unwrap();
+        for bad in ["/mcp#section", "/mcp?x=1"] {
+            let err = cfg.clone().with_resource_path(bad).unwrap_err();
+            assert!(matches!(err, ConfigError::BadResourcePath), "{bad}");
+        }
+        let cfg = cfg.with_resource_path("/a%23b").unwrap();
+        assert_eq!(cfg.resource(), "https://x.net/a%23b");
     }
 
     #[test]
