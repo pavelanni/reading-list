@@ -1,0 +1,38 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT id, message_ref AS \"message_ref!\" FROM oauth_pending\n               WHERE status = 'pending' AND expires_at <= ? AND prompt_closed = 0\n                 AND message_ref IS NOT NULL",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "oauth_pending",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "message_ref!",
+        "ordinal": 1,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "oauth_pending",
+            "name": "message_ref"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "a7b1317f4a4bf45a949d751fa0b3f344ef27f7a9c8e976592bbd8b3abfa395b6"
+}

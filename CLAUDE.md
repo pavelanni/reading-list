@@ -32,8 +32,8 @@ When upgrading local Rust, update `RUST_VERSION` in CI and the
 | Task | Command |
 | ---- | ------- |
 | Format check | `cargo fmt --check` |
-| Lint | `cargo clippy --workspace --all-targets -- -D warnings` |
-| Test | `cargo test --workspace` |
+| Lint | `cargo clippy --workspace --all-targets --all-features -- -D warnings` |
+| Test | `cargo test --workspace --all-features` |
 | Markdown lint | `markdownlint-cli2 "**/*.md" "#target" "#.superpowers"` |
 | Container image | `podman build -t reading-list .` |
 
@@ -86,15 +86,19 @@ the GitHub Release with generated notes. Tags with `-` are pre-releases.
 
 ## Database and sqlx
 
-SQL lives only in `src/db/`; schema in `migrations/`. Queries use the
-compile-time checked `query!` macros. Without `DATABASE_URL` they read
-the committed `.sqlx/` cache (that is how CI builds).
+SQL lives only in `src/db/` (app) and `crates/tg-oauth/src/store/`
+(crate); schemas in `migrations/` and `crates/tg-oauth/migrations/`.
+Queries use the compile-time checked `query!` macros. Without
+`DATABASE_URL` they read the committed `.sqlx/` cache at the workspace
+root (that is how CI builds).
 
 After changing a query or migration:
 
 1. `echo 'DATABASE_URL=sqlite:dev.db' > .env` (gitignored, once)
-2. `sqlx database reset -y` (recreate `dev.db` from migrations)
-3. `cargo sqlx prepare -- --all-targets` and commit `.sqlx/`
+2. `sqlx database reset -y && sqlx migrate run --source
+   crates/tg-oauth/migrations --ignore-missing`
+3. `cargo sqlx prepare --workspace -- --all-targets` and commit `.sqlx/`
+   (the app enables tg-oauth's `sqlite` feature, so this covers both)
 
 ## Conventions
 

@@ -1,0 +1,62 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE oauth_pending\n            SET attempts = attempts + 1,\n            status = CASE\n                WHEN attempts + 1 >= ? THEN 'failed'\n                ELSE status\n            END\n            WHERE id = ? AND status = 'pending'\n            RETURNING status, code_hash, attempts, expires_at",
+  "describe": {
+    "columns": [
+      {
+        "name": "status",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "oauth_pending",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "name": "code_hash",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "oauth_pending",
+            "name": "code_hash"
+          }
+        }
+      },
+      {
+        "name": "attempts",
+        "ordinal": 2,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "oauth_pending",
+            "name": "attempts"
+          }
+        }
+      },
+      {
+        "name": "expires_at",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "oauth_pending",
+            "name": "expires_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "357fc6cf4fc2560e0dcf857baf6cbfcbceccc0a48c2a03c9ffb8a22cb3e25a1a"
+}

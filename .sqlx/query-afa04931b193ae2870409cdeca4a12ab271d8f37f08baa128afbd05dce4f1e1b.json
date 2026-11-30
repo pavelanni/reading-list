@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM oauth_code WHERE grant_id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "afa04931b193ae2870409cdeca4a12ab271d8f37f08baa128afbd05dce4f1e1b"
+}

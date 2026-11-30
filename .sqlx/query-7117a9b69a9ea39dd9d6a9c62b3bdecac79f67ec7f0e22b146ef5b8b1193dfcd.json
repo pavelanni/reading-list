@@ -1,0 +1,69 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT t.grant_id, t.expires_at, t.used, g.client_id,\n                      g.revoked_at IS NOT NULL AS \"revoked!: bool\"\n               FROM oauth_token t JOIN oauth_grant g ON g.id = t.grant_id\n               WHERE t.hash = ? AND t.kind = 'refresh'",
+  "describe": {
+    "columns": [
+      {
+        "name": "grant_id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "oauth_token",
+            "name": "grant_id"
+          }
+        }
+      },
+      {
+        "name": "expires_at",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "oauth_token",
+            "name": "expires_at"
+          }
+        }
+      },
+      {
+        "name": "used",
+        "ordinal": 2,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "oauth_token",
+            "name": "used"
+          }
+        }
+      },
+      {
+        "name": "client_id",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "oauth_grant",
+            "name": "client_id"
+          }
+        }
+      },
+      {
+        "name": "revoked!: bool",
+        "ordinal": 4,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "7117a9b69a9ea39dd9d6a9c62b3bdecac79f67ec7f0e22b146ef5b8b1193dfcd"
+}

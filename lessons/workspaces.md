@@ -34,6 +34,20 @@ In a workspace with a root package, plain `cargo test` and `cargo
 clippy` act on the **root package only**. Use `--workspace` (CI does), or
 `-p tg-oauth` for just the crate.
 
+The trap is a clean result. Before Task 6 the root package didn't depend
+on `tg-oauth`, so plain `cargo clippy` never compiled the crate and
+reported nothing. With `--workspace`, the same code showed every error.
+"No warnings" can mean "nothing was checked".
+
+Features work the same way. Code behind `#[cfg(feature = "sqlite")]` is
+compiled only when something turns that feature on, so `--workspace`
+alone skipped `SqliteStore`. CI therefore runs clippy and the tests with
+`--workspace --all-features`.
+
+Even after Task 6, when the root package depends on the crate, plain
+`cargo clippy` checks the crate's library as a dependency but not its
+tests (`--all-targets` applies to the selected packages only).
+
 ## Checking independence
 
 `cargo tree -p tg-oauth -e normal --prefix none | grep '^reading-list '`

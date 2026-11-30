@@ -11,6 +11,7 @@ pub mod checks;
 pub mod config;
 pub mod decide;
 pub mod error;
+pub mod store;
 pub mod token;
 
 pub use config::{ConfigError, Lifetimes, Limits, OAuthConfig};

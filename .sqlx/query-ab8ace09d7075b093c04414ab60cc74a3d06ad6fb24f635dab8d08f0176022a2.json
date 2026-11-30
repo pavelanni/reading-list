@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE oauth_pending SET prompt_closed = 1 WHERE id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "ab8ace09d7075b093c04414ab60cc74a3d06ad6fb24f635dab8d08f0176022a2"
+}
