@@ -61,6 +61,10 @@ pub enum ConfigError {
     HasPath,
     #[error("the public URL must not have a query or fragment")]
     HasQuery,
+    #[error("the public URL must not contain a user name or password")]
+    HasUserinfo,
+    #[error("the resource path must start with '/'")]
+    BadResourcePath,
 }
 
 /// Everything the authorization server needs to know about its host.
@@ -68,7 +72,7 @@ pub enum ConfigError {
 pub struct OAuthConfig {
     issuer: String,
     /// Path of the protected MCP endpoint, `/mcp` by default.
-    pub resource_path: String,
+    resource_path: String,
     /// Exact redirect URIs a client may use.
     pub allowed_redirects: Vec<String>,
     /// Shown on the code-entry page and in the Telegram prompt.
@@ -82,6 +86,9 @@ impl OAuthConfig {
     pub fn new(issuer: Url, app_name: &str) -> Result<Self, ConfigError> {
         if issuer.scheme() != "https" {
             return Err(ConfigError::NotHttps);
+        }
+        if !issuer.username().is_empty() || issuer.password().is_some() {
+            return Err(ConfigError::HasUserinfo);
         }
         if issuer.query().is_some() || issuer.fragment().is_some() {
             return Err(ConfigError::HasQuery);
@@ -105,6 +112,19 @@ impl OAuthConfig {
         &self.issuer
     }
 
+    /// Use another path for the protected endpoint than `/mcp`.
+    pub fn with_resource_path(mut self, path: &str) -> Result<Self, ConfigError> {
+        if !path.starts_with('/') {
+            return Err(ConfigError::BadResourcePath);
+        }
+        self.resource_path = path.to_owned();
+        Ok(self)
+    }
+
+    pub fn resource_path(&self) -> &str {
+        &self.resource_path
+    }
+
     /// The protected resource (RFC 8707 / RFC 9728), e.g. `https://x.net/mcp`.
     pub fn resource(&self) -> String {
         format!("{}{}", self.issuer, self.resource_path)
@@ -118,6 +138,8 @@ impl OAuthConfig {
             .iter()
             .filter_map(|r| Url::parse(r).ok()?.host_str().map(str::to_owned))
             .collect();
+        // `dedup` drops only adjacent repeats; sort first.
+        hosts.sort();
         hosts.dedup();
         hosts
     }
@@ -174,6 +196,33 @@ mod tests {
                 "https://claude.com/api/mcp/auth_callback"
             ]
         );
+    }
+
+    #[test]
+    fn config_rejects_userinfo() {
+        let err = OAuthConfig::new(url("https://user:pw@x.net"), "app").unwrap_err();
+        assert!(matches!(err, ConfigError::HasUserinfo));
+    }
+
+    #[test]
+    fn resource_path_needs_leading_slash() {
+        let cfg = OAuthConfig::new(url("https://x.net"), "app").unwrap();
+        let err = cfg.clone().with_resource_path("api/mcp").unwrap_err();
+        assert!(matches!(err, ConfigError::BadResourcePath));
+        let cfg = cfg.with_resource_path("/api/mcp").unwrap();
+        assert_eq!(cfg.resource_path(), "/api/mcp");
+        assert_eq!(cfg.resource(), "https://x.net/api/mcp");
+    }
+
+    #[test]
+    fn redirect_hosts_dedup_non_adjacent() {
+        let mut cfg = OAuthConfig::new(url("https://x.net"), "app").unwrap();
+        cfg.allowed_redirects = vec![
+            "https://claude.ai/a".into(),
+            "https://claude.com/b".into(),
+            "https://claude.ai/c".into(),
+        ];
+        assert_eq!(cfg.redirect_hosts(), ["claude.ai", "claude.com"]);
     }
 
     #[test]

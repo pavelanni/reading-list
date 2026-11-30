@@ -20,9 +20,13 @@ compile against the same axum, so types like `axum::Router` are
 compatible across the crate boundary. Two different versions would be
 two different, incompatible `Router` types.
 
-Cargo warns about a workspace dependency that no member uses, and about
-a member dependency the code never uses. Add a dependency in the change
-that first needs it.
+Cargo 1.100 sometimes warns about a dependency the code never uses: it
+flagged `axum`, `base64` and others while `tg-oauth` was still empty.
+It is not reliable, though. `serde` stayed unflagged while only
+`serde_json` was in use, and a reviewer caught it. Treat the warning as
+a bonus, not a check; `cargo machete` (fast, text-based) or `cargo
+udeps` (exact, needs nightly) are the tools that look for real. Add a
+dependency in the change that first needs it.
 
 ## `--workspace`
 

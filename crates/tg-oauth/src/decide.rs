@@ -23,8 +23,9 @@ pub enum PendingStatus {
     Consumed,
 }
 
-/// What the decisions need from an `oauth_pending` row.
-#[derive(Debug, Clone)]
+/// What the decisions need from an `oauth_pending` row. `Debug` hides
+/// `code_hash`: a SHA-256 of 6 digits is reversed by trying all 10^6.
+#[derive(Clone)]
 pub struct PendingView {
     pub status: PendingStatus,
     /// `hash_secret` of the one-time code sent to Telegram.
@@ -32,6 +33,17 @@ pub struct PendingView {
     /// Wrong codes entered so far.
     pub attempts: u32,
     pub expires_at: DateTime<Utc>,
+}
+
+impl std::fmt::Debug for PendingView {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PendingView")
+            .field("status", &self.status)
+            .field("code_hash", &"<redacted>")
+            .field("attempts", &self.attempts)
+            .field("expires_at", &self.expires_at)
+            .finish()
+    }
 }
 
 /// Outcome of a code submitted on the code-entry page.
@@ -107,7 +119,7 @@ pub fn decide_deny(p: &PendingView, from_user: u64, owner: u64, now: DateTime<Ut
     if from_user != owner {
         return DenyOutcome::NotOwner;
     }
-    if now >= p.expires_at {
+    if now >= p.expires_at && p.status == PendingStatus::Pending {
         return DenyOutcome::Expired;
     }
     match p.status {
@@ -392,6 +404,38 @@ mod tests {
             decide_deny(&p, OWNER, OWNER, now()),
             DenyOutcome::AlreadyDecided
         );
+    }
+
+    #[test]
+    fn deny_denied_or_failed_after_expiry_already_decided() {
+        let later = now() + Duration::minutes(6);
+        for status in [PendingStatus::Denied, PendingStatus::Failed] {
+            let p = pending(status, 0);
+            assert_eq!(
+                decide_deny(&p, OWNER, OWNER, later),
+                DenyOutcome::AlreadyDecided,
+                "{status:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn deny_consumed_after_expiry_already_decided() {
+        // Approved a while ago: "already used" is the truthful answer.
+        let p = pending(PendingStatus::Consumed, 0);
+        let later = now() + Duration::minutes(6);
+        assert_eq!(
+            decide_deny(&p, OWNER, OWNER, later),
+            DenyOutcome::AlreadyDecided
+        );
+    }
+
+    #[test]
+    fn pending_view_debug_hides_code_hash() {
+        let p = pending(PendingStatus::Pending, 0);
+        let shown = format!("{p:?}");
+        assert!(!shown.contains(&p.code_hash), "{shown}");
+        assert!(shown.contains("attempts: 0"), "{shown}");
     }
 
     #[test]

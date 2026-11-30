@@ -44,7 +44,6 @@ impl OAuthError {
 
     fn status(&self) -> StatusCode {
         match self {
-            Self::InvalidClient => StatusCode::UNAUTHORIZED,
             Self::TemporarilyUnavailable => StatusCode::TOO_MANY_REQUESTS,
             Self::Server(_) => StatusCode::INTERNAL_SERVER_ERROR,
             _ => StatusCode::BAD_REQUEST,
@@ -65,8 +64,13 @@ impl IntoResponse for OAuthError {
         };
         let body = serde_json::json!({ "error": self.code(), "error_description": description });
         let mut resp = (self.status(), Json(body)).into_response();
-        resp.headers_mut()
-            .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+        let headers = resp.headers_mut();
+        headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+        if matches!(self, Self::TemporarilyUnavailable) {
+            // The throttles are 10-minute windows; a minute is a fair
+            // first wait.
+            headers.insert(header::RETRY_AFTER, HeaderValue::from_static("60"));
+        }
         resp
     }
 }
@@ -110,9 +114,12 @@ mod tests {
 
     #[test]
     fn error_statuses() {
+        // Public clients never authenticate, so there is no challenge
+        // to send: 400, which RFC 6749 §5.2 allows (a 401 would need
+        // WWW-Authenticate).
         assert_eq!(
             OAuthError::InvalidClient.into_response().status(),
-            StatusCode::UNAUTHORIZED
+            StatusCode::BAD_REQUEST
         );
         assert_eq!(
             OAuthError::TemporarilyUnavailable.into_response().status(),
@@ -122,5 +129,11 @@ mod tests {
             OAuthError::Server("x".into()).into_response().status(),
             StatusCode::INTERNAL_SERVER_ERROR
         );
+    }
+
+    #[test]
+    fn too_many_requests_has_retry_after() {
+        let resp = OAuthError::TemporarilyUnavailable.into_response();
+        assert_eq!(resp.headers()["retry-after"], "60");
     }
 }
