@@ -76,3 +76,32 @@ added later lands there silently. Seen in: `exit_is_failure`.
 `Ok(Err(_))` throws away the one value that explains the failure. Bind
 it (`Ok(Err(err))`) and log it with `error = ?err`; for `anyhow::Error`,
 Debug prints the whole context chain. Seen in: `exit_is_failure`.
+
+## A value can flow out through nested `if`s
+
+Example: the `Pending` arm of `check_one_time_code` in
+`crates/tg-oauth/src/decide.rs`.
+
+An inner `if` can't hand back a value on its own. Give the **outer**
+`if` an `else` too, and every block becomes an expression of the same
+type:
+
+```rust
+if bool::from(eq) {
+    CodeCheck::Accept
+} else {
+    let left = max_attempts - p.attempts - 1;
+    if left == 0 { CodeCheck::Lockout } else { CodeCheck::Retry { left } }
+}
+```
+
+The value moves outward one layer at a time: the inner `if`, then the
+outer `if`, then the `match` arm, then the function's tail. `return`
+skips all of that and leaves the function directly.
+
+- An `if` without `else` has type `()`, so it can't be a value. That is
+  why the first version needed `return` and a separate `Accept` after it.
+- `Accept;` with a semicolon is a statement of type `()`. That gives the
+  error "expected `CodeCheck`, found `()`".
+- Use early `return` for guard clauses ("bail if expired") and the
+  expression style for the final choice between outcomes.

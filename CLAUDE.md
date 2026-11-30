@@ -32,8 +32,8 @@ When upgrading local Rust, update `RUST_VERSION` in CI and the
 | Task | Command |
 | ---- | ------- |
 | Format check | `cargo fmt --check` |
-| Lint | `cargo clippy --all-targets -- -D warnings` |
-| Test | `cargo test` |
+| Lint | `cargo clippy --workspace --all-targets -- -D warnings` |
+| Test | `cargo test --workspace` |
 | Markdown lint | `markdownlint-cli2 "**/*.md" "#target" "#.superpowers"` |
 | Container image | `podman build -t reading-list .` |
 
@@ -55,6 +55,10 @@ Run the first four before every commit.
 | `rmcp` | 3.11 | `server`, `macros`, `transport-streamable-http-server`; re-exports `schemars` |
 | `axum` | 0.8 | HTTP host for MCP, bearer middleware |
 | `subtle` | 2.6 | constant-time token compare |
+| `sha2` | 0.10 | tg-oauth: PKCE S256, stored token and code hashes |
+| `base64` | 0.22 | tg-oauth: base64url tokens and PKCE challenges |
+| `rand` | 0.10 | tg-oauth: tokens, IDs, one-time codes |
+| `tg-oauth` | path | workspace member `crates/tg-oauth`; must not depend on the app |
 | `tokio` | 1.54 | `macros`, `rt-multi-thread`, `signal`, `time` |
 | `tokio-util` | 0.7 | `CancellationToken` for shutdown |
 | `anyhow` | 1.0 | application errors |
