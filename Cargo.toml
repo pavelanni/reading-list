@@ -8,6 +8,15 @@ license = "Apache-2.0"
 members = ["crates/tg-oauth"]
 resolver = "3"
 
+# Lints shared by every crate; members opt in with `[lints] workspace = true`.
+# These catch habits that compile and pass tests but hide failure paths or
+# ownership problems. Mark a justified exception with
+# `#[expect(clippy::<lint>, reason = "...")]`.
+[workspace.lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"
+redundant_clone = "warn"
+
 # One version of each shared crate for the whole workspace; members opt in
 # with `name.workspace = true`.
 [workspace.dependencies]
@@ -27,6 +36,9 @@ tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread", "signal",
 tokio-util = "0.7.20"
 tracing = "0.1.44"
 url = "2.5.8"
+
+[lints]
+workspace = true
 
 [dependencies]
 anyhow.workspace = true
